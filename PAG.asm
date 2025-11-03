@@ -1,12 +1,6 @@
-; ============================================================
-;  Joe Sandoval Díaz - Mapa + Jugador con WASD continuo
-;  8086 (TASM), modo EGA 640x350 (AX=0010h)
-;  - Transparencia: 'F' en Quieto.txt
-;  - Saltos de línea en mapas/sprites: '@' ; fin: '%'
-; ============================================================
-
 .MODEL small
 .STACK 1024
+JUMPS                
 
 ; ---------- Constantes ----------
 RES_X_PANT    EQU 640
@@ -17,15 +11,18 @@ MARGEN_IZQ    EQU (RES_X_PANT - TAM_W_IMG)/2
 MARGEN_SUP    EQU 0
 TAM_BLOQUE    EQU 4096
 
-PASO          EQU 6       ; píxeles por “paso”
-DELAY_TICKS   EQU 50    ; ~sensación de suavidad (ajusta a gusto)
+PASO          EQU 6
+DELAY_TICKS   EQU 50
 
-; ---------- Archivos ----------
+;Archivos
 .DATA
 NomMapa      db 'nMap.txt',0
-NomJugador   db 'Quieto.txt',0
+NomQuieto    db 'Quieto.txt',0
+NomLadoD     db 'LadoD.txt',0
+NomArriba    db 'Arriba.txt',0
+NomJugadorActual dw 0      
 
-; ---------- Variables ----------
+;Variables
 ID_MAPA      dw 0
 ID_JUG       dw 0
 buf_data     db TAM_BLOQUE dup(?)
@@ -44,7 +41,7 @@ MsjErrLeer   db 'error lectura',13,10,'$'
 
 .CODE
 
-; ---------- Video ----------
+
 ActivarVideo PROC
     mov ax, 0010h
     int 10h
@@ -57,7 +54,7 @@ DesactivarVideo PROC
     ret
 DesactivarVideo ENDP
 
-; ---------- Delay sencillo ----------
+
 Delay PROC
     push cx
     mov cx, DELAY_TICKS
@@ -66,27 +63,27 @@ Delay PROC
     ret
 Delay ENDP
 
-; ---------- Entrada ----------
+
 TeclaDisponible PROC
     mov ah, 01h
-    int 16h          ; ZF=1 si no hay tecla
+    int 16h
     ret
 TeclaDisponible ENDP
 
 LeerTecla PROC
     mov ah, 00h
-    int 16h          ; AL=ASCII, AH=scan
+    int 16h
     ret
 LeerTecla ENDP
 
-; ---------- Archivos ----------
-AbrirLectura PROC     ; DX = offset nombre
+
+AbrirLectura PROC
     mov ax, 3D00h
     int 21h
     ret
 AbrirLectura ENDP
 
-Leer_Bloque PROC      ; BX = handle
+Leer_Bloque PROC
     mov dx, OFFSET buf_data
     mov cx, TAM_BLOQUE
     mov ah, 3Fh
@@ -106,13 +103,13 @@ leer_error:
     ret
 Leer_Bloque ENDP
 
-Cerrar PROC           ; BX = handle
+Cerrar PROC
     mov ah, 3Eh
     int 21h
     ret
 Cerrar ENDP
 
-; ---------- Coordenadas ----------
+
 Reset_Coord PROC
     xor ax, ax
     mov Coord_X, ax
@@ -127,7 +124,7 @@ Siguiente_Linea PROC
     ret
 Siguiente_Linea ENDP
 
-; ---------- Dibujo ----------
+
 Dibujar_Punto PROC
     push bx
     push cx
@@ -160,34 +157,34 @@ Dibujar_Punto_Jugador PROC
     mov dx, Coord_Y
     add dx, PlayerY
     cmp cx, RES_X_PANT
-    jae out
+    jae salir_dibujo
     cmp dx, RES_Y_PANT
-    jae out
+    jae salir_dibujo
     mov ah, 0Ch
     xor bh, bh
     int 10h
-out:
+salir_dibujo:
     pop dx
     pop cx
     pop bx
     ret
 Dibujar_Punto_Jugador ENDP
 
-; ---------- HEX a número ----------
+
 Decodificar_Hex PROC
-    cmp al,'0'   ; '0'..'9'
+    cmp al,'0'
     jb no_hex
     cmp al,'9'
     jbe dig
-    cmp al,'A'   ; 'A'..'F'
+    cmp al,'A'
     jb chk_min
     cmp al,'F'
     jbe may
-chk_min:         ; 'a'..'f'
+chk_min:
     cmp al,'a'
     jb no_hex
     cmp al,'f'
-    ja  no_hex
+    ja no_hex
     sub al,'a'
     add al,10
     clc
@@ -206,7 +203,7 @@ no_hex:
     ret
 Decodificar_Hex ENDP
 
-; ---------- Mapa ----------
+
 ProcesarMapa PROC
 leer_byte:
     mov bx, IndiceBuf
@@ -245,9 +242,8 @@ fin_mapa:
     ret
 ProcesarMapa ENDP
 
-; ---------- Jugador ----------
 Dibujar_Jugador PROC
-    mov dx, OFFSET NomJugador
+    mov dx, NomJugadorActual
     call AbrirLectura
     jc finJ
     mov ID_JUG, ax
@@ -275,8 +271,7 @@ nextC:
     cmp al, 10
     je nextC
 
-    ; Transparencia: ignorar 'F'
-    cmp al, 'F'
+    cmp al, '0'
     je skip
 
     push ax
@@ -300,7 +295,7 @@ finJ:
     ret
 Dibujar_Jugador ENDP
 
-; ---------- Redibujar todo ----------
+
 RedibujarTodo PROC
     mov dx, OFFSET NomMapa
     call AbrirLectura
@@ -322,60 +317,60 @@ endR:
     ret
 RedibujarTodo ENDP
 
-; ---------- MAIN ----------
+
 main PROC
     mov ax, @data
     mov ds, ax
+
+    lea ax, NomQuieto
+    mov NomJugadorActual, ax
 
     call ActivarVideo
     call RedibujarTodo
 
 mainLoop:
-    ; si no hay tecla, sigue comprobando
     call TeclaDisponible
     jz mainLoop
-
-    ; leer tecla (ASCII en AL)
     call LeerTecla
 
-    cmp al, 27       ; ESC
-    je  salir
-    cmp al,'q'
-    je  salir
-    cmp al,'Q'
-    je  salir
+    cmp al,27
+    je salir
 
-    ; WASD (con CapsLock o Shift)
     cmp al,'a'
-    je  izq
+    je izq
     cmp al,'A'
-    je  izq
+    je izq
     cmp al,'d'
-    je  der
+    je der
     cmp al,'D'
-    je  der
+    je der
     cmp al,'w'
-    je  arr
+    je arr
     cmp al,'W'
-    je  arr
+    je arr
     cmp al,'s'
-    je  aba
+    je aba
     cmp al,'S'
-    je  aba
+    je aba
 
+    lea ax, NomQuieto
+    mov NomJugadorActual, ax
+    call RedibujarTodo
     jmp mainLoop
 
-; --- movimientos (sin topes artificiales) ---
 izq:
+    lea ax, NomLadoD
+    mov NomJugadorActual, ax
     mov ax, PlayerX
     sub ax, PASO
-    ; sin límite: el BIOS clipea
     mov PlayerX, ax
     call RedibujarTodo
     call Delay
     jmp mainLoop
 
 der:
+    lea ax, NomLadoD
+    mov NomJugadorActual, ax
     mov ax, PlayerX
     add ax, PASO
     mov PlayerX, ax
@@ -384,6 +379,8 @@ der:
     jmp mainLoop
 
 arr:
+    lea ax, NomArriba
+    mov NomJugadorActual, ax
     mov ax, PlayerY
     sub ax, PASO
     mov PlayerY, ax
@@ -392,6 +389,8 @@ arr:
     jmp mainLoop
 
 aba:
+    lea ax, NomQuieto
+    mov NomJugadorActual, ax
     mov ax, PlayerY
     add ax, PASO
     mov PlayerY, ax
