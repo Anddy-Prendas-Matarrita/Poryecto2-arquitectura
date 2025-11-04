@@ -1,9 +1,9 @@
 
  Start  Stop   Length Name               Class
 
- 00000H 002BCH 002BDH _TEXT              CODE
- 002C0H 01316H 01057H _DATA              DATA
- 01320H 0171FH 00400H STACK              STACK
+ 00000H 00402H 00403H _TEXT              CODE
+ 00410H 0145AH 0104BH _DATA              DATA
+ 01460H 0185FH 00400H STACK              STACK
 
-Program entry point at 0000:01F4
+Program entry point at 0000:02F9
 
