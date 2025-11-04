@@ -1,10 +1,10 @@
-.MODEL small
+.MODEL small 
 .STACK 1024
 JUMPS
 
 ; ---------- Constantes ----------
 RES_X_PANT    EQU 640
-RES_Y_PANT    EQU 350
+RES_Y_PANT    EQU 480
 TAM_W_IMG     EQU 640
 TAM_H_IMG     EQU 520
 MARGEN_IZQ    EQU (RES_X_PANT - TAM_W_IMG)/2
@@ -16,6 +16,10 @@ DELAY_TICKS   EQU 50
 
 SPR_W         EQU 8
 SPR_H         EQU 8
+
+; ---------- VIEWPORT ----------
+VIEW_W        EQU 160
+VIEW_H        EQU 128
 
 ; Códigos de dirección
 DIR_IZQ       EQU 0
@@ -43,11 +47,15 @@ PlayerX      dw 100
 PlayerY      dw 100
 MsjErrLeer   db 'error lectura',13,10,'$'
 
+; ---------- VIEWPORT VARS ----------
+ViewX        dw 0
+ViewY        dw 0
+
 .CODE
 
 ; ================== VIDEO ==================
 ActivarVideo PROC
-    mov ax,0010h
+    mov ax,0012h
     int 10h
     ret
 ActivarVideo ENDP
@@ -127,19 +135,50 @@ Siguiente_Linea PROC
     ret
 Siguiente_Linea ENDP
 
+; ================== VIEWPORT ==================
+AjustarViewport PROC
+    mov ax, PlayerX
+    sub ax, VIEW_W/2
+    cmp ax, 0
+    jge okx
+    xor ax, ax
+okx:
+    mov ViewX, ax
+
+    mov bx, PlayerY
+    sub bx, VIEW_H/2
+    cmp bx, 0
+    jge oky
+    xor bx, bx
+oky:
+    mov ViewY, bx
+    ret
+AjustarViewport ENDP
+
 ; ================== DIBUJO ==================
 Dibujar_Punto PROC
     push bx
     push cx
     push dx
-    mov cx,Coord_X
-    add cx,MARGEN_IZQ
-    mov dx,Coord_Y
-    add dx,MARGEN_SUP
-    cmp cx,RES_X_PANT
+
+    ; aplicar desplazamiento del viewport
+    mov cx, Coord_X
+    sub cx, ViewX
+    mov dx, Coord_Y
+    sub dx, ViewY
+
+    ; comprobar si está dentro del viewport
+    cmp cx, VIEW_W
     jae corto
-    cmp dx,RES_Y_PANT
+    cmp dx, VIEW_H
     jae corto
+    cmp cx, 0
+    jl corto
+    cmp dx, 0
+    jl corto
+
+    add cx, MARGEN_IZQ
+    add dx, MARGEN_SUP
     mov ah,0Ch
     xor bh,bh
     int 10h
@@ -154,15 +193,25 @@ Dibujar_Punto_Jugador PROC
     push bx
     push cx
     push dx
-    mov cx,Coord_X
-    add cx,PlayerX
-    add cx,MARGEN_IZQ
-    mov dx,Coord_Y
-    add dx,PlayerY
-    cmp cx,RES_X_PANT
+
+    mov cx, Coord_X
+    add cx, PlayerX
+    sub cx, ViewX
+    mov dx, Coord_Y
+    add dx, PlayerY
+    sub dx, ViewY
+
+    cmp cx, VIEW_W
     jae salir_dpj
-    cmp dx,RES_Y_PANT
+    cmp dx, VIEW_H
     jae salir_dpj
+    cmp cx, 0
+    jl salir_dpj
+    cmp dx, 0
+    jl salir_dpj
+
+    add cx, MARGEN_IZQ
+    add dx, MARGEN_SUP
     mov ah,0Ch
     xor bh,bh
     int 10h
@@ -316,9 +365,34 @@ RedibujarTodo ENDP
 ; ============================================================
 LeerPixelAt PROC
     push bx
+    push cx
+    push dx
+
+    ; traducir coordenadas al viewport actual
+    sub cx, ViewX
+    sub dx, ViewY
+
+    cmp cx, VIEW_W
+    jae fuera
+    cmp dx, VIEW_H
+    jae fuera
+    cmp cx, 0
+    jl fuera
+    cmp dx, 0
+    jl fuera
+
+    add cx, MARGEN_IZQ
+    add dx, MARGEN_SUP
     mov ah,0Dh
     xor bh,bh
     int 10h
+    jmp salir
+
+fuera:
+    xor al,al
+salir:
+    pop dx
+    pop cx
     pop bx
     ret
 LeerPixelAt ENDP
@@ -344,11 +418,8 @@ solido:
 EsBloqueante ENDP
 
 ; --- Direccional ---
-; AX=newX, BX=newY, DL=dir (0=izq,1=der,2=arr,3=aba)
 PuedeMoverDir PROC
     push ax bx cx dx si di
-
-    ; límites
     cmp ax,0
     jl col
     cmp bx,0
@@ -363,7 +434,7 @@ PuedeMoverDir PROC
     jae col
 
     xor si,si
-    mov di,3       ; mayoría 3/5
+    mov di,3
 
     cmp dl,DIR_IZQ
     je chk_izq
@@ -386,7 +457,6 @@ chk_aba:
     add bx,SPR_H+1
     jmp scan_horz
 
-; vertical 5 pts
 scan_vert:
     mov cx,ax
     add cx,MARGEN_IZQ
@@ -407,7 +477,6 @@ vskip:
     jb vert_lp
     jmp decide
 
-; horizontal 5 pts
 scan_horz:
     mov dx,bx
     add dx,MARGEN_SUP
@@ -448,6 +517,7 @@ main PROC
     mov NomJugadorActual,ax
 
     call ActivarVideo
+    call AjustarViewport
     call RedibujarTodo
 
 mainLoop:
@@ -477,6 +547,7 @@ mainLoop:
 
     lea ax,NomQuieto
     mov NomJugadorActual,ax
+    call AjustarViewport
     call RedibujarTodo
     jmp mainLoop
 
@@ -490,6 +561,7 @@ izq:
     call PuedeMoverDir
     jc no_move
     mov PlayerX,ax
+    call AjustarViewport
     call RedibujarTodo
     call Delay
     jmp mainLoop
@@ -504,6 +576,7 @@ der:
     call PuedeMoverDir
     jc no_move
     mov PlayerX,ax
+    call AjustarViewport
     call RedibujarTodo
     call Delay
     jmp mainLoop
@@ -518,6 +591,7 @@ arr:
     call PuedeMoverDir
     jc no_move
     mov PlayerY,bx
+    call AjustarViewport
     call RedibujarTodo
     call Delay
     jmp mainLoop
@@ -532,11 +606,13 @@ aba:
     call PuedeMoverDir
     jc no_move
     mov PlayerY,bx
+    call AjustarViewport
     call RedibujarTodo
     call Delay
     jmp mainLoop
 
 no_move:
+    call AjustarViewport
     call RedibujarTodo
     jmp mainLoop
 
@@ -547,4 +623,3 @@ salirMain:
 main ENDP
 
 END main
-
