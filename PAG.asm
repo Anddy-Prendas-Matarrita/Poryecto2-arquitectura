@@ -66,7 +66,7 @@ PlayerY dw 100
 MsjErrLeer db 'error lectura',13,10,'$'
 ViewX dw 0
 ViewY dw 0
-msgVictoria db 13,10,'¡FELICITACIONES! Has recolectado todos los recursos.'
+msgVictoria db 13,10,'¡FELICITACIONES! Ayudaste a Micheal Jackson a recoger los recursos HEE! HEE!.'
 ; Contadores
 OroCount dw 0
 LastOroX dw 0FFFFh
@@ -77,6 +77,12 @@ LastHierroY dw 0FFFFh
 DiamanteCount dw 0
 LastDiamanteX dw 0FFFFh
 LastDiamanteY dw 0FFFFh
+
+; Textos del menu
+msgTitulo      db '*** Bienvenido a PIXEL CRAWLER ***',13,10,'$'
+msgDescripcion db 'El objetivo es recolectar las 5 unidades de HIERRO, ORO y DIAMANTE para ganar el juego.',13,10,'Buena suerte!',13,10,'$'
+msgIniciar     db 'Presiona ENTER para comenzar...',13,10,'$'
+
 
 .CODE
 ; -------- VIDEO --------
@@ -197,7 +203,6 @@ fin: pop dx cx bx
  ret
 Dibujar_Punto ENDP
 
-; -------- MAPA --------
 ProcesarMapa PROC
 leer_byte:
  mov bx,IndiceBuf
@@ -230,7 +235,6 @@ salto:
 finMapa: ret
 ProcesarMapa ENDP
 
-; -------- DECOD HEX --------
 Decodificar_Hex PROC
  cmp al,'0'
  jb no_hex
@@ -259,7 +263,7 @@ may: sub al,'A'
 no_hex: stc
  ret
 Decodificar_Hex ENDP
-; ================== VERIFICAR SI SE GANÓ EL JUEGO ==================
+
 VerificarVictoria PROC
     push ax bx
 
@@ -404,7 +408,6 @@ finDet:
  pop di si dx cx bx ax
  ret
 DetectarOro ENDP
-; -------- DIBUJO DEL JUGADOR (usa archivo actual en NomJugadorActual) --------
 Dibujar_Punto_Jugador PROC
  push bx cx dx
  mov cx,Coord_X
@@ -475,7 +478,6 @@ finJ:
  ret
 Dibujar_Jugador ENDP
 
-; -------- HUD ABOSULTO (no usa viewport) --------
 DibujarSpriteHUD PROC
  push ax bx cx dx si di
  call AbrirLectura
@@ -618,7 +620,6 @@ ok_dn:
  ret
 DibujarHUD ENDP
 
-; -------- REDIBUJADO --------
 RedibujarTodo PROC
  mov dx,OFFSET NomMapa
  call AbrirLectura
@@ -641,7 +642,6 @@ endR:
  ret
 RedibujarTodo ENDP
 
-; -------- COLISIONES Y LECTURA DE PIXEL --------
 LeerPixelAt PROC
  push bx cx dx
  sub cx,ViewX
@@ -771,7 +771,6 @@ finPM:
  ret
 PuedeMoverDir ENDP
 
-; ================== DETECCIÓN DE HIERRO (5 patrones) con borrado ==================
 DetectarHierro PROC
  push ax bx cx dx si di
  ; base: pies del jugador
@@ -973,7 +972,6 @@ next_dy_h:
  inc bx
  jmp dy_loop_h
 
-; --- encontrado cualquiera ---
 ph_ok:
  ; anti doble conteo
  push ax
@@ -1025,8 +1023,7 @@ finDetH:
  pop di si dx cx bx ax
  ret
 DetectarHierro ENDP
-; ================== DETECCIÓN DE DIAMANTE (5 patrones) — CORREGIDA Y FUNCIONAL ==================
-; ================== DETECCIÓN DE DIAMANTE (5 patrones) — FUNCIONAL Y TOLERANTE ==================
+
 DetectarDiamante PROC
  push ax bx cx dx si di
 
@@ -1057,7 +1054,6 @@ dx_loop_d:
  cmp cx,RES_X_PANT
  jge next_x_d
 
- ; --- p1: 86C6EE (rango tolerante) ---
  push cx dx
  sub cx,3
  call LeerPixelAt
@@ -1093,7 +1089,6 @@ dx_loop_d:
  jmp diam_encontrado
 no_p1d: pop dx cx
 
- ; --- p2: 6DE6E6 ---
  push cx dx
  sub cx,2
  call LeerPixelAt
@@ -1129,7 +1124,6 @@ no_p1d: pop dx cx
  jmp diam_encontrado
 no_p2d: pop dx cx
 
- ; --- p3: C6E6E6 ---
  push cx dx
  sub cx,3
  call LeerPixelAt
@@ -1165,7 +1159,6 @@ no_p2d: pop dx cx
  jmp diam_encontrado
 no_p3d: pop dx cx
 
- ; --- p4: 2C6E6 ---
  push cx dx
  sub cx,2
  call LeerPixelAt
@@ -1195,7 +1188,6 @@ no_p3d: pop dx cx
  jmp diam_encontrado
 no_p4d: pop dx cx
 
- ; --- p5: E6E6C6 ---
  push cx dx
  sub cx,3
  call LeerPixelAt
@@ -1239,9 +1231,7 @@ next_dy_d:
  jmp dy_loop_d
  jmp finDetD
 
-; ================== DETECTADO ==================
 diam_encontrado:
- ; efecto visual — parpadeo rápido blanco
  mov ah,0Ch
  mov al,15
  xor bh,bh
@@ -1298,16 +1288,70 @@ d_cerca:
  pop ax
  jmp finDetD
 
-; ================== SALIDA ==================
 finDetD:
  pop di si dx cx bx ax
  ret
 DetectarDiamante ENDP
 
-; ================== MAIN ==================
+MenuInicio PROC
+    ; Cambiar a modo texto 03h
+    mov ax,0003h
+    int 10h
+
+    ; Limpiar pantalla
+    mov ah,06h
+    mov al,0
+    mov bh,07h
+    mov cx,0
+    mov dx,184Fh
+    int 10h
+
+    ; Mostrar título del juego
+    mov ah,02h
+    mov bh,0
+    mov dh,5
+    mov dl,25
+    int 10h
+    mov ah,09h
+    mov dx,OFFSET msgTitulo
+    int 21h
+
+    ; Mostrar descripción
+    mov ah,02h
+    mov dh,8
+    mov dl,5
+    int 10h
+    mov ah,09h
+    mov dx,OFFSET msgDescripcion
+    int 21h
+
+    ; Mostrar instrucción
+    mov ah,02h
+    mov dh,13
+    mov dl,22
+    int 10h
+    mov ah,09h
+    mov dx,OFFSET msgIniciar
+    int 21h
+
+esperarEnter:
+    mov ah,00h
+    int 16h        ; Leer tecla
+    cmp al,13      ; Enter
+    jne esperarEnter
+
+    ret
+MenuInicio ENDP
+
+
+; MAIN
 main PROC
  mov ax,@data
  mov ds,ax
+
+; Mostrar menú principal
+ call MenuInicio
+
  lea ax,NomQuieto
  mov NomJugadorActual,ax
  call ActivarVideo
