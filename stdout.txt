@@ -1,5 +1,65 @@
 DOSBox version 0.74-3
 Copyright 2002-2019 DOSBox Team, published under GNU GPL.
 ---
-CONFIG:Loading primary settings from config file C:\Users\ANDDYP~1\AppData\Local\Temp\asm8086_lbbka026\dosbox.conf
+CONFIG:Loading primary settings from config file C:\Users\ANDDYP~1\AppData\Local\Temp\asm8086_28gg6dni\dosbox.conf
 MIDI:Opened device:win32
+CPU speed: fixed 3300 cycles.
+CPU speed: fixed 3630 cycles.
+CPU speed: fixed 3993 cycles.
+CPU speed: fixed 4392 cycles.
+CPU speed: fixed 4831 cycles.
+CPU speed: fixed 5314 cycles.
+CPU speed: fixed 5845 cycles.
+CPU speed: fixed 6429 cycles.
+CPU speed: fixed 7071 cycles.
+CPU speed: fixed 7778 cycles.
+CPU speed: fixed 8555 cycles.
+CPU speed: fixed 9410 cycles.
+CPU speed: fixed 10351 cycles.
+CPU speed: fixed 11386 cycles.
+CPU speed: fixed 12524 cycles.
+CPU speed: fixed 13776 cycles.
+CPU speed: fixed 15153 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 16668 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 18334 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 20167 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 22183 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 24401 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 26841 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 29525 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 32477 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 35724 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 39296 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 43225 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 47547 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 52301 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 57531 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 63284 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 69612 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 76573 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 84230 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 92653 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 101918 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 112109 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 123319 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 135650 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 149215 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 164136 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 180549 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 198603 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 218463 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 240309 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 264339 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 290772 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 319849 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 351833 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 387016 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 425717 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 468288 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 515116 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 566627 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 623289 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 685617 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 754178 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 829595 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
+CPU speed: fixed 912554 cycles. If you need more than 20000, try core=dynamic in DOSBox's options.
